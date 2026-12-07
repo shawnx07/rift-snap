@@ -1,350 +1,51 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RIFT//SNAP</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#05060a; --panel:rgba(10,12,20,.72); --line:rgba(140,160,255,.18);
-  --violet:#a24bff; --violet2:#d9a6ff; --cyan:#38e8ff; --ash:#d8c9b4; --pink:#ff4fa0; --gold:#ffd84a; --red:#ff4d6d;
-  --text:#e8ecff; --dim:#8a93b8;
-  --display:'Chakra Petch','Segoe UI',system-ui,sans-serif;
-  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
-  --pixel:'Press Start 2P',monospace;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--display);overflow:hidden}
-#stage{position:fixed;inset:0;background:#000}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
-#cam{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
-
-.hud{position:fixed;pointer-events:none;z-index:5;animation:fadein .6s both}
-@keyframes fadein{from{opacity:0}to{opacity:1}}
-#brand{top:18px;left:22px}
-#brand .logo{font-weight:700;font-size:22px;letter-spacing:.18em}
-#brand .logo b{color:var(--violet)}
-#brand .sub{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.1em;margin-top:2px}
-#chips{top:18px;right:22px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:64vw}
-.chip{font-family:var(--mono);font-size:11px;letter-spacing:.1em;padding:6px 10px;border:1px solid var(--line);
-  background:var(--panel);border-radius:3px;display:flex;align-items:center;gap:7px;white-space:nowrap}
-.chip i{width:7px;height:7px;border-radius:50%;background:#3a3f55;display:inline-block}
-.chip.on i{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
-.chip.on.rift i{background:var(--violet);box-shadow:0 0 8px var(--violet)}
-.chip.on.dust i{background:var(--ash);box-shadow:0 0 8px var(--ash)}
-.chip.on.shades i{background:#fff;box-shadow:0 0 8px #fff}
-.chip.on.party i{background:var(--pink);box-shadow:0 0 8px var(--pink)}
-.chip.warn i{background:var(--red);box-shadow:0 0 8px var(--red)}
-
-#controls{top:60px;right:22px;display:flex;gap:6px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;max-width:64vw}
-.btn{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--text);background:rgba(20,24,40,.8);
-  border:1px solid var(--line);padding:6px 10px;border-radius:3px;cursor:pointer}
-.btn:hover{border-color:var(--cyan);color:#fff}
-.btn.on{border-color:var(--cyan);color:var(--cyan)}
-.btn kbd{font-family:inherit;opacity:.55;margin-left:4px}
-
-#guide{left:22px;bottom:20px;font-size:13px;line-height:1.55;background:var(--panel);border:1px solid var(--line);
-  padding:12px 14px;border-radius:4px;max-width:360px}
-#guide .row{display:flex;gap:10px;align-items:baseline}
-#guide .k{font-family:var(--mono);font-size:11px;min-width:104px;letter-spacing:.08em}
-#guide .k.r{color:var(--violet2)} #guide .k.l{color:var(--ash)} #guide .k.m{color:#fff} #guide .k.c{color:var(--pink)}
-#guide .tip{font-size:11.5px;color:var(--dim);margin-top:8px;font-family:var(--mono);line-height:1.5}
-
-#meters{right:22px;bottom:20px;display:flex;gap:10px}
-.meter{width:170px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 12px}
-.meter .t{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;letter-spacing:.1em}
-.meter .t span:last-child{color:var(--dim)}
-.meter .bar{height:6px;background:#161a2a;border-radius:3px;margin-top:8px;overflow:hidden}
-.meter .bar div{height:100%;border-radius:3px}
-.meter.R .bar div{background:linear-gradient(90deg,#5b2bb0,var(--violet))}
-.meter.L .bar div{background:linear-gradient(90deg,#6d6152,var(--ash))}
-.meter .act{font-size:11px;color:var(--dim);margin-top:6px;font-family:var(--mono)}
-.meter.armed{border-color:rgba(255,255,255,.55)}
-.meter.fired{animation:pop .45s ease-out}
-@keyframes pop{0%{transform:scale(1.08);border-color:#fff}100%{transform:scale(1)}}
-
-#toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:6;pointer-events:none;
-  font-weight:700;font-size:clamp(20px,3.2vw,40px);letter-spacing:.3em;opacity:0;text-align:center;white-space:nowrap}
-#toast small{display:block;font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.25em;opacity:.7;margin-top:6px}
-#toast.show{animation:toast 2.1s ease-out forwards}
-@keyframes toast{0%{opacity:0;transform:translateX(-50%) scale(1.25)}10%{opacity:1;transform:translateX(-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
-
-#banner{position:fixed;left:0;right:0;top:132px;z-index:6;text-align:center;pointer-events:none;font-family:var(--pixel);
-  font-size:clamp(16px,3vw,38px);opacity:0;transform:scale(.6);transition:opacity .35s, transform .35s cubic-bezier(.3,1.6,.5,1)}
-#banner.on{opacity:1;transform:scale(1)}
-#banner span{display:inline-block;text-shadow:3px 3px 0 #000, -1px -1px 0 #000;animation:bob .9s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
-
-#count{position:fixed;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  pointer-events:none;text-align:center;background:rgba(0,0,0,.35)}
-#count b{font-size:120px;line-height:1;font-weight:700;color:#fff;text-shadow:0 0 30px var(--cyan)}
-#count span{font-family:var(--mono);letter-spacing:.2em;font-size:14px;color:var(--cyan);margin-top:14px}
-
-#intro{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;
-  background:radial-gradient(ellipse at 50% 30%, rgba(80,30,160,.35), transparent 60%),
-             radial-gradient(ellipse at 80% 90%, rgba(255,79,160,.16), transparent 55%), #05060a;
-  transition:opacity .7s, visibility .7s}
-.live #intro{opacity:0;visibility:hidden}
-.card{position:relative;max-width:820px;width:100%;text-align:center}
-.glitch{position:relative;display:inline-block;font-weight:700;font-size:clamp(46px,9vw,104px);letter-spacing:.12em;line-height:1}
-.glitch b{color:var(--violet)}
-.glitch::before,.glitch::after{content:attr(data-text);position:absolute;left:0;top:0;width:100%;overflow:hidden}
-.glitch::before{color:var(--cyan);transform:translate(-3px,0);mix-blend-mode:screen;animation:g1 2.6s infinite steps(1)}
-.glitch::after{color:#ff3fd0;transform:translate(3px,0);mix-blend-mode:screen;animation:g2 3.1s infinite steps(1)}
-@keyframes g1{0%,100%{clip-path:inset(0 0 100% 0)}8%{clip-path:inset(12% 0 60% 0)}10%{clip-path:inset(70% 0 8% 0)}12%{clip-path:inset(0 0 100% 0)}55%{clip-path:inset(40% 0 35% 0)}57%{clip-path:inset(0 0 100% 0)}}
-@keyframes g2{0%,100%{clip-path:inset(0 0 100% 0)}20%{clip-path:inset(55% 0 20% 0)}22%{clip-path:inset(5% 0 80% 0)}24%{clip-path:inset(0 0 100% 0)}78%{clip-path:inset(30% 0 50% 0)}80%{clip-path:inset(0 0 100% 0)}}
-.tag{font-family:var(--mono);color:var(--dim);letter-spacing:.3em;font-size:12px;margin:14px 0 30px}
-.gestures{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px;text-align:left}
-.g{border:1px solid var(--line);background:rgba(12,14,24,.7);padding:14px;border-radius:4px}
-.g .h{font-family:var(--mono);font-size:11px;letter-spacing:.14em;margin-bottom:6px}
-.g.r .h{color:var(--violet2)} .g.l .h{color:var(--ash)} .g.m .h{color:#fff} .g.c .h{color:var(--pink)}
-.g p{margin:0;font-size:14px;color:#c9cfee;line-height:1.4}
-#go{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.25em;color:#fff;cursor:pointer;
-  padding:16px 34px;border:1px solid var(--violet);background:linear-gradient(180deg,rgba(162,75,255,.35),rgba(162,75,255,.12));
-  border-radius:3px;box-shadow:0 0 30px rgba(162,75,255,.35)}
-#status{font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:18px;min-height:18px;letter-spacing:.06em}
-#status.err{color:var(--red);line-height:1.6}
-.mode{font-family:var(--mono);font-size:11px;color:#5d6488;margin-top:6px}
-.fine{font-family:var(--mono);font-size:11px;color:#5d6488;margin-top:22px;line-height:1.6}
-@media (max-width:720px){.gestures{grid-template-columns:1fr}#guide{display:none}.meter{width:130px}}
-
-#count{display:none}
-.chip.on.bg i{background:#7dffb0;box-shadow:0 0 8px #7dffb0}
-
-</style>
+<meta charset="UTF-8">
+<title>Gym</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="stage">
-  <canvas id="gl" width="1280" height="720"></canvas>
-  <canvas id="ov" width="1280" height="720"></canvas>
-  <video id="cam" playsinline muted></video>
+<div class="menu">
+  <a href="index.html">Home</a>
+  <a href="types.html">Types</a>
+  <a href="why.html">Why We Train</a>
+  <a href="industry.html">Industry</a>
+  <a href="members.html">What Members Want</a>
+  <a href="plans.html">Memberships</a>
+  <a href="mistakes.html">Common Mistakes</a>
+  <a href="quit.html">Why People Quit</a>
+  <a href="competitions.html">Competitions</a>
+  <a href="greatest.html">Greatest Athletes</a>
 </div>
-
-<div id="brand" class="hud"><div class="logo">RIFT<b>//</b>SNAP</div><div class="sub">REALITY FX ENGINE v5</div></div>
-<div id="chips" class="hud">
-  <div class="chip rift" data-k="rift"><i></i>RIFT <span>OFFLINE</span></div>
-  <div class="chip dust" data-k="dust"><i></i>BODY <span>PRESENT</span></div>
-  <div class="chip bg" data-k="bg"><i></i>BG MAP <span>—</span></div>
-  <div class="chip shades" data-k="shades"><i></i>SHADES <span>OFF</span></div>
-  <div class="chip party" data-k="party"><i></i>PARTY <span>OFF</span></div>
-  <div class="chip" data-k="face"><i></i>FACE <span>—</span></div>
-  <div class="chip" data-k="hands"><i></i>HANDS <span>0</span></div>
-  <div class="chip" data-k="fps"><i></i><span>-- FPS</span></div>
+<div class="content">
+<h1>Gym</h1>
+<p class="subtitle">What is a gym?</p>
+<p>A gym is a place with equipment and space for physical exercise. People go there to get stronger, improve their fitness, lose weight, relax or train for a sport.</p>
+<h2>Parts of a Gym</h2>
+<ul>
+  <li><b>Free weights:</b> dumbbells, barbells and plates.</li>
+  <li><b>Machines:</b> guided equipment that works specific muscles.</li>
+  <li><b>Cardio area:</b> treadmills, bikes and rowing machines.</li>
+  <li><b>Studio:</b> open space for classes and stretching.</li>
+</ul>
+<h2>Where We Train</h2>
+<table>
+  <tr><th>Place</th><th>Examples</th></tr>
+  <tr><td>Commercial gym</td><td>Large chains open to everyone</td></tr>
+  <tr><td>Boutique studio</td><td>Small spaces for yoga, spinning or boxing</td></tr>
+  <tr><td>Home gym</td><td>A few weights or a bench at home</td></tr>
+  <tr><td>Outdoors</td><td>Parks, tracks and calisthenics bars</td></tr>
+</table>
+<h2>A Short History</h2>
+<table>
+  <tr><th>Year</th><th>Event</th></tr>
+  <tr><td>Ancient Greece</td><td>Men trained in a gymnasium, which gave us the word gym</td></tr>
+  <tr><td>1896</td><td>Weightlifting featured at the first modern Olympics</td></tr>
+  <tr><td>1965</td><td>Gold's Gym opened in Venice, California</td></tr>
+  <tr><td>1982</td><td>Jane Fonda's Workout video became a hit</td></tr>
+  <tr><td>2020</td><td>Gym closures pushed many people to train at home</td></tr>
+</table>
 </div>
-<div id="controls" class="hud">
-  <button class="btn" data-act="rift">Rift<kbd>R</kbd></button>
-  <button class="btn" data-act="dust">Dust<kbd>D</kbd></button>
-  <button class="btn" data-act="shades">Shades<kbd>G</kbd></button>
-  <button class="btn" data-act="clap">Clap<kbd>P</kbd></button>
-  <button class="btn" data-act="bg">Learn background<kbd>B</kbd></button>
-  <button class="btn" data-act="skel">Skeleton<kbd>H</kbd></button>
-  <button class="btn" data-act="easy">Easy snap<kbd>E</kbd></button>
-  <button class="btn" data-act="swap">Swap hands<kbd>S</kbd></button>
-  <button class="btn" data-act="sound">Sound<kbd>M</kbd></button>
-  <button class="btn" data-act="full">Fullscreen<kbd>F</kbd></button>
-</div>
-<div id="guide" class="hud">
-  <div class="row"><span class="k r">RIGHT SNAP</span><span>open / seal the rift</span></div>
-  <div class="row"><span class="k l">LEFT SNAP</span><span>vanish into dust / come back</span></div>
-  <div class="row"><span class="k m">MIDDLE FINGER</span><span>shades on / off (hold ½ s)</span></div>
-  <div class="row"><span class="k c">CLAP</span><span>party, as long as you keep clapping</span></div>
-  <div class="tip">For a perfect vanish the BG MAP chip should be green: press <b>B</b> and step out of frame for 3 s once,
-    or just move around a bit — it learns what's behind you.</div>
-</div>
-<div id="meters" class="hud">
-  <div class="meter L" id="mL"><div class="t"><span>LEFT · DUST</span><span class="st">NO HAND</span></div><div class="bar"><div></div></div><div class="act">pinch —</div></div>
-  <div class="meter R" id="mR"><div class="t"><span>RIGHT · RIFT</span><span class="st">NO HAND</span></div><div class="bar"><div></div></div><div class="act">pinch —</div></div>
-</div>
-<div id="banner"></div>
-<div id="toast"></div>
-<div id="count"><b>3</b><span>STEP OUT OF FRAME</span></div>
-
-<div id="intro">
-  <div class="card">
-    <div class="glitch" data-text="RIFT//SNAP">RIFT<b>//</b>SNAP</div>
-    <div class="tag">GESTURES · BEND REALITY</div>
-    <div class="gestures">
-      <div class="g r"><div class="h">RIGHT-HAND SNAP</div><p>Tears a glitching dimensional rift over your face.</p></div>
-      <div class="g l"><div class="h">LEFT-HAND SNAP</div><p>White flash, you crumble to ash and vanish completely. Snap again to return.</p></div>
-      <div class="g m"><div class="h">MIDDLE FINGER</div><p>Pixel shades drop onto your face. Do it again to take them off.</p></div>
-      <div class="g c"><div class="h">KEEP CLAPPING</div><p>Birthday song, confetti, party hat and lights, for as long as you clap.</p></div>
-    </div>
-    <button id="go">ACTIVATE CAMERA</button>
-    <div id="status">Loading tracking models…</div>
-    <div class="mode"></div>
-    <div class="fine">All tracking runs locally in your browser. No video leaves your computer.<br>
-      Best in Chrome or Edge, good lighting, upper body in frame.</div>
-  </div>
-</div>
-
-<script type="module">
-// ===== engine/store.js =====
-const __store = (() => {
-
-// Tiny external store: the engine pushes throttled HUD snapshots, React subscribes.
-// The per-frame render loop never touches React state.
-function createStore(initial) {
-  let state = initial;
-  const subs = new Set();
-  return {
-    get: () => state,
-    set(patch) { state = { ...state, ...patch }; subs.forEach((f) => f()); },
-    subscribe(f) { subs.add(f); return () => subs.delete(f); },
-  };
-}
-
-return { createStore };
-})();
-
-// ===== gestures/index.js =====
-const __index = (() => {
-
-// Gesture detectors. All work on landmark arrays in screen pixels and are
-// normalised by hand size, so they don't depend on distance from the camera.
-
-const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-
-/* ---------------------------------------------------------------- snap ---
-   Thumb tip + middle tip pressed together (armed), then within a short window
-   they fly apart while the middle finger drops toward the palm. */
-const SNAP_CFG = {
-  normal: { pinchT: 0.38, releaseT: 0.55, window: 320, curlDrop: 0.16, curlAbs: 1.2, cooldown: 800, ignoreCurl: false },
-  easy:   { pinchT: 0.46, releaseT: 0.5,  window: 450, curlDrop: 0,    curlAbs: 9,   cooldown: 700, ignoreCurl: true },
-};
-function handMetrics(P) {
-  const scale = dist(P[0], P[9]) || 1;
-  return { scale, pinch: dist(P[4], P[12]) / scale, curl: dist(P[12], P[0]) / scale };
-}
-class SnapDetector {
-  constructor(isEasy) { this.isEasy = isEasy; this.lastFire = -1e9; this.firedAt = -1e9; this.reset(); }
-  reset() { this.armed = false; this.pinchFrames = 0; this.lastPinchT = 0; this.curlAtPinch = 0; this.missingSince = 0; }
-  update(m, t) {
-    const cfg = this.isEasy() ? SNAP_CFG.easy : SNAP_CFG.normal;
-    if (!m) { if (!this.missingSince) this.missingSince = t; if (t - this.missingSince > 350) this.reset(); return false; }
-    this.missingSince = 0;
-    if (m.pinch < cfg.pinchT) {
-      this.pinchFrames++; this.lastPinchT = t; this.curlAtPinch = m.curl;
-      if (this.pinchFrames >= 2) this.armed = true;
-      return false;
-    }
-    this.pinchFrames = 0;
-    if (!this.armed) return false;
-    if (t - this.lastPinchT > cfg.window) { this.armed = false; return false; }
-    if (m.pinch > cfg.releaseT) {
-      const curlDrop = m.curl < this.curlAtPinch - cfg.curlDrop || m.curl < cfg.curlAbs;
-      if (curlDrop || cfg.ignoreCurl) {
-        this.armed = false;
-        if (t - this.lastFire > cfg.cooldown) { this.lastFire = t; this.firedAt = performance.now(); return true; }
-      }
-    }
-    return false;
-  }
-}
-
-/* ------------------------------------------------------- middle finger ---
-   Middle finger extended well past its knuckle, index/ring/pinky folded. */
-function isMiddleFinger(P) {
-  const w = P[0], d = (i) => dist(P[i], w);
-  const middleUp = d(12) > d(10) * 1.15 && d(12) > d(9) * 1.6;
-  const folded = (tip, pip, k) => d(tip) < d(pip) * k;
-  return middleUp && folded(8, 6, 1.02) && folded(16, 14, 1.06) && folded(20, 18, 1.06);
-}
-// Fires once when a pose has been held for holdMs; re-arms after it's released for releaseMs.
-class HoldTrigger {
-  constructor(holdMs = 350, releaseMs = 300) { this.holdMs = holdMs; this.releaseMs = releaseMs; this.since = 0; this.offSince = 0; this.latched = false; this.progress = 0; }
-  update(active, t) {
-    if (active) {
-      this.offSince = 0;
-      if (!this.since) this.since = t;
-      this.progress = Math.min(1, (t - this.since) / this.holdMs);
-      if (!this.latched && t - this.since >= this.holdMs) { this.latched = true; return true; }
-    } else {
-      this.since = 0; this.progress = 0;
-      if (!this.offSince) this.offSince = t;
-      if (t - this.offSince >= this.releaseMs) this.latched = false;
-    }
-    return false;
-  }
-}
-
-/* ---------------------------------------------------------------- clap ---
-   Palms were apart recently and are now together. When the hands touch the
-   tracker often loses one of them, so "hands were closing, then one vanished"
-   also counts. */
-const palm = (P) => {
-  let x = 0, y = 0;
-  for (const i of [0, 5, 9, 13, 17]) { x += P[i].x; y += P[i].y; }
-  return { x: x / 5, y: y / 5 };
-};
-class ClapDetector {
-  constructor() { this.lastD = null; this.lastBothT = -1e9; this.apartT = -1e9; this.together = false; this.lastClap = -1e9; this.point = null; }
-  update(L, R, t) {
-    if (L && R) {
-      const pl = palm(L), pr = palm(R);
-      const scale = (dist(L[0], L[9]) + dist(R[0], R[9])) / 2 || 1;
-      const d = dist(pl, pr) / scale;
-      this.point = { x: (pl.x + pr.x) / 2, y: (pl.y + pr.y) / 2 };
-      let fired = false;
-      if (!this.together && d < 1.05 && t - this.apartT < 700 && t - this.lastClap > 160) { fired = true; this.together = true; this.lastClap = t; }
-      if (d > 1.35) this.together = false;
-      if (d > 1.6) this.apartT = t;
-      this.lastD = d; this.lastBothT = t;
-      return fired;
-    }
-    if (this.lastD !== null && t - this.lastBothT < 220 && this.lastD < 1.7 && !this.together && t - this.apartT < 700 && t - this.lastClap > 160) {
-      this.together = true; this.lastClap = t; this.lastD = null;
-      return true;
-    }
-    if (t - this.lastBothT > 800) this.together = false;
-    return false;
-  }
-}
-
-return { handMetrics, SnapDetector, isMiddleFinger, HoldTrigger, ClapDetector };
-})();
-
-// ===== audio/Audio.js =====
-const __Audio = (() => {
-
-// Every sound is synthesized with WebAudio; no audio files.
-
-const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
-const rand = (a, b) => a + Math.random() * (b - a);
-
-class Audio {
-  constructor(isOn) { this.isOn = isOn; this.ac = null; this.drone = null; }
-
-  init() {
-    try {
-      this.ac = new (window.AudioContext || window.webkitAudioContext)();
-      this.master = this.ac.createGain(); this.master.gain.value = 0.55; this.master.connect(this.ac.destination);
-      this.noiseBuf = this.ac.createBuffer(1, this.ac.sampleRate * 2, this.ac.sampleRate);
-      const d = this.noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-      this.song = new BirthdaySong(this);
-    } catch { this.ac = null; }
-  }
-  get ok() { return !!this.ac && this.isOn(); }
-
-  tone(type, f0, f1, dur, vol, delay = 0, dest = this.master) {
-    if (!this.ok) return;
-    const t = this.ac.currentTime + delay, o = this.ac.createOscillator(), g = this.ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur * 0.2));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.05);
-  }
-  noise(f0, f1, dur, vol, delay = 0, q = 1.2, type = "bandpass", attack = 0.03) {
-    if (!this.ok) return;
-    const ac = this.ac, t = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-    s.buffer = this.noiseBuf; s.loop = true; f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(attack, dur * 0.5));
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f).connect(g).connect(this.master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
-  }
-
-  snap() { this.noise(2600, 1800, 0.07, 0.9, 0, 1.5); this.tone("sine", 1800, 300, 0.05, 0.15); }
-  riftOpen() { this.tone("sine", 170, 38, 1.0, 0.55); this.noise(250, 3200, 0.75, 0.35, 0
+</body>
+</html>
